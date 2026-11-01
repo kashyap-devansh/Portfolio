@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { MotionConfig, motion } from "framer-motion";
+import { Analytics } from "@vercel/analytics/react";
 
 import Cursor from "./components/Cursor.jsx";
 import Navbar from "./components/Navbar.jsx";
@@ -74,6 +75,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <Analytics />
       <SmoothScroll />
       {loading && <LoadingScreen onFinish={finish} />}
       <Cursor />
