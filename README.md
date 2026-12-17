@@ -74,41 +74,7 @@ and terminal tools from scratch in C and C++.
 - **Live project previews:** each card carries a coded cover, and hovering it plays a recording of the actual project.
 - **Beat-synced background music** with a mute toggle in the navbar.
 - **Two themes:** dark by default and a warm light theme, applied before first paint so there is no flash.
-- **Résumé as code:** one source renders the `/resume` page and prints the downloadable PDF.
-- **SEO ready:** sitemap, robots.txt, Open Graph previews and `Person` structured data.
-
-## Run it locally
-
-```bash
-npm install
-npm run dev       # local dev server
-npm run build     # production build in dist/
-npm run preview   # serve the production build
-```
-
-## Editing content
-
-All copy, projects, skills and links live in **`src/data/site.js`**.
-To add LinkedIn, set `profile.linkedin` there and it appears in the footer and contact section.
-
-The résumé lives in **`src/data/resume.js`**. It renders at `/resume` with clickable links, and
-`/resume?pdf` renders the same sheet with every link removed. After editing, regenerate the
-download with:
-
-```bash
-npm run resume:pdf   # builds, prints /resume?pdf to public/resume.pdf (needs Chromium)
-```
-
-## Project structure
-
-```
-src/
-├── components/   navbar, footer, cursor, loading screen, project cards, motion helpers
-├── pages/        Home, Projects, About, Resume
-├── data/         site.js (all site content) · resume.js (résumé content)
-└── assets/       icons and images
-public/           résumé PDF, music, preview recordings, robots.txt, sitemap.xml
-```
+- **Résumé:** read it right on the site, or download it as a PDF.
 
 ## Design
 
