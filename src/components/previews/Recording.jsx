@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { scripts } from "./scripts.js";
-import DsaApp from "./DsaApp.jsx";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -84,10 +83,86 @@ function Tui({ data }) {
 }
 
 /*
+  Real screen captures, recorded from the live app in both themes
+  (public/previews). They play in the same REC frame as the scripted ones.
+*/
+const videos = {
+  dsa: { light: "/previews/dsa-bfs-light.mp4", dark: "/previews/dsa-bfs-dark.mp4", path: "dsa-animator" },
+};
+
+function VideoRecording({ project, video, playing }) {
+  const ref = useRef(null);
+  const [src, setSrc] = useState(null);
+  const [progress, setProgress] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (!playing) {
+      el.pause();
+      setProgress(0);
+      setElapsed(0);
+      return;
+    }
+    // Match the site theme each time it starts; the file loads on first hover.
+    const theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    const next = video[theme];
+    if (el.getAttribute("src") !== next) {
+      el.src = next;
+      setSrc(next);
+    }
+    el.currentTime = 0;
+    el.play().catch(() => {});
+    return () => el.pause();
+  }, [playing, video]);
+
+  const onTime = (e) => {
+    const v = e.currentTarget;
+    if (v.duration) setProgress(v.currentTime / v.duration);
+    setElapsed(Math.floor(v.currentTime));
+  };
+
+  const ss = String(elapsed % 60).padStart(2, "0");
+
+  return (
+    <div className={`rec ${playing ? "is-playing" : ""}`} aria-hidden="true">
+      <div className="rec__bar">
+        <span className="rec__live">
+          <i /> REC
+        </span>
+        <span className="rec__dim">~/{video.path ?? project.id}</span>
+        <span className="rec__time">00:{ss}</span>
+      </div>
+      <div className="rec__screen">
+        <video
+          ref={ref}
+          className={`rec__video ${src ? "" : "is-empty"}`}
+          muted
+          loop
+          playsInline
+          preload="none"
+          onTimeUpdate={onTime}
+        />
+      </div>
+      <div className="rec__progress">
+        <span style={{ transform: `scaleX(${progress})` }} />
+      </div>
+    </div>
+  );
+}
+
+/*
   A fake screen recording: plays the project's script while `playing`
   and rewinds to the start when it stops.
 */
 export default function Recording({ project, playing }) {
+  const video = videos[project.id];
+  if (video) return <VideoRecording project={project} video={video} playing={playing} />;
+  return <ScriptRecording project={project} playing={playing} />;
+}
+
+function ScriptRecording({ project, playing }) {
   const script = scripts[project.id];
   const [log, setLog] = useState([]);
   const [screen, setScreen] = useState(null);
@@ -179,8 +254,6 @@ export default function Recording({ project, playing }) {
           <Editor data={screen.data} />
         ) : screen?.kind === "tui" ? (
           <Tui data={screen.data} />
-        ) : screen?.kind === "dsa" ? (
-          <DsaApp {...screen.data} playing />
         ) : (
           <pre className="rec__log">
             {log.map((l, i) =>
